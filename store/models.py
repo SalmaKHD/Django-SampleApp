@@ -10,6 +10,12 @@ class Collection(models.Model):
     title = models.CharField(max_length=255)
     featured_product = models.ForeignKey("Product", on_delete = models.SET_NULL, null=True, related_name='featured_in')
 
+    def __str__(self):
+        return f'{self.title}'
+
+    class Meta:
+        ordering = ['title']
+
 class Product(models.Model):
     # for short text
     title = models.CharField(max_length=255)
