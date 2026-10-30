@@ -1,9 +1,47 @@
+from idlelib.query import Query
+
+from django.db.models import Q, F, Count, Func, Value
 from django.http import HttpResponse
 from django.shortcuts import render
 
+from store.models import Product, OrderItem, Order, Customer
+
+
 # Create your views here.
 def hello(request):
-    return HttpResponse("Hello world")
+    product = Product.objects.get(pk=1)
+    products = list(Product.objects.filter(price__range=(20,30)))
+    # chaining calls equal to passing multiple params
+    products = list(Product.objects.filter(price__range=(20,30)).filter(collection__id__gt=1))
+    # for combining multiple queries (conditions)
+    products = list(Product.objects.filter(Q(price__range=(20,30)) | ~Q(collection__id__lt=1)))
+    # referencing other columns in a query
+    products = list(Product.objects.filter(inventory=F('price')))
+    # sorting objects
+    products = Product.objects.order_by('price', '-title').earliest('price')
+    # limiting results
+    products = list(Product.objects.filter(price__range=(20,30))[:5]) # returns 5 first objects
+    # select certain fields
+    prices = list(Product.objects.values('price'))
+    products_price_collection = list(Product.objects.values_list('price', 'collection__title'))
+    ordered_products = list(OrderItem.objects.values('product__title').order_by('product__title').distinct())
+    product_title = list(Product.objects.only('title'))
+    # do inner join
+    collection_titles = list(Product.objects.select_related('collection').all())
+    product_promotions = list(Product.objects.prefetch_related('promotions').all())
+    orders = list(OrderItem.objects.select_related('product', 'order__customer').order_by('order__placed_at'))[:5]
+    orders_optimized = list(Order.objects.select_related('customer').prefetch_related('orderitem_set__product').order_by('placed_at'))[:5]
+    # aggregate functions
+    count = Product.objects.filter(title__icontains='A').aggregate(Count('id'))
+    # adding a new field to the result objects
+    products = list(Product.objects.all().annotate(double_price=F('price') * 2))
+    # calling db functions
+    queryset = list(Customer.objects.annotate(
+        full_name=Func(F('first_name'), Value(' '), F('last_name'), function='CONCAT')
+    ))
+    # group by
+    result = list(Customer.objects.annotate(orders_count=Count('order')))
+    return render(request, "hello.html")
 
 def hello_template(request):
     return render(request, 'hello.html', {
