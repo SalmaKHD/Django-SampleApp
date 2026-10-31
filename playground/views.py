@@ -5,7 +5,7 @@ from django.db.models.fields import DecimalField
 from django.http import HttpResponse
 from django.shortcuts import render
 
-from store.models import Product, OrderItem, Order, Customer
+from store.models import Product, OrderItem, Order, Customer, Collection
 
 
 # Create your views here.
@@ -48,6 +48,18 @@ def hello(request):
     result = Product.objects.annotate(
         discounted_price=discounted_price
     )
+
+    # other CRUD operations
+    # creating an object
+    # method 1
+    collection = Collection(title = 'Video Games') # bad: when updating field, keyword arg won't update
+    # method 2
+    collection = Collection()
+    collection.title = 'Video Games'
+    collection.save()
+    #method 3
+    collection = Collection.objects.create(title = 'Video Games2') # bad: when updating field, keyword arg won't update
+
     return render(request, "hello.html")
 
 def hello_template(request):
