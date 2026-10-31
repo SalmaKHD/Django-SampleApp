@@ -35,6 +35,7 @@ class ProductAdmin(admin.ModelAdmin):
     list_filter = ['collection', 'last_update']
 
     @admin.display(ordering='inventory')
+    # adding computed field
     def inventory_status(self, product):
         if product.inventory < 10:
             return 'Low'

@@ -1,3 +1,4 @@
+from django.core.validators import MinValueValidator
 from django.db import models
 
 # Create your models here.
@@ -22,7 +23,7 @@ class Product(models.Model):
     slug = models.SlugField(null=True)
     description = models.TextField()
     # for monetary values
-    price = models.DecimalField(max_digits=6, decimal_places=2)
+    price = models.DecimalField(max_digits=6, decimal_places=2, validators=[MinValueValidator(1)])
     inventory = models.IntegerField()
     last_update = models.DateTimeField()
     collection = models.ForeignKey(Collection, on_delete=models.PROTECT)
