@@ -60,6 +60,18 @@ def hello(request):
     #method 3
     collection = Collection.objects.create(title = 'Video Games2') # bad: when updating field, keyword arg won't update
 
+    # updating an object
+    # method 1
+    collection = Collection.objects.get(pk=11)
+    collection.title = 'Video Games3'
+    collection.save()
+    # method2
+    Collection.objects.filter(pk=11).update(title = 'Video Games4')
+
+    # deleting objects
+    # .filter().delete(), Collection(pk=11).delete()
+
+
     return render(request, "hello.html")
 
 def hello_template(request):
