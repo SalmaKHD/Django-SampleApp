@@ -1,6 +1,7 @@
 from idlelib.query import Query
 
-from django.db.models import Q, F, Count, Func, Value
+from django.db.models import Q, F, Count, Func, Value, ExpressionWrapper
+from django.db.models.fields import DecimalField
 from django.http import HttpResponse
 from django.shortcuts import render
 
@@ -41,6 +42,12 @@ def hello(request):
     ))
     # group by
     result = list(Customer.objects.annotate(orders_count=Count('order')))
+
+    # complex expressions
+    discounted_price = ExpressionWrapper(F('price') * 0.8, output_field=DecimalField())
+    result = Product.objects.annotate(
+        discounted_price=discounted_price
+    )
     return render(request, "hello.html")
 
 def hello_template(request):
