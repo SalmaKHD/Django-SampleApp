@@ -5,6 +5,6 @@ from tags.models import Tag
 
 # Register your models here.
 
-@@admin.register(Tag)
+@admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
     search_fields = ['title']
