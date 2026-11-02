@@ -1,5 +1,6 @@
 from idlelib.query import Query
 
+from django.db import connection
 from django.db.models import Q, F, Count, Func, Value, ExpressionWrapper
 from django.db.models.fields import DecimalField
 from django.http import HttpResponse
@@ -71,7 +72,12 @@ def hello(request):
     # deleting objects
     # .filter().delete(), Collection(pk=11).delete()
 
-
+    # Raw SQL
+    result = list(Product.objects.raw('SELECT * FROM store_product'))
+    with connection.cursor() as cursor: # closes cursor automatically
+        cursor.execute('SELECT * FROM store_product')
+        # execute store procedure
+        # cursor.callproc('get_customers', [1,2,3])
     return render(request, "hello.html")
 
 def hello_template(request):
