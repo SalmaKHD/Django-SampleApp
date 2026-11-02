@@ -42,7 +42,7 @@ INSTALLED_APPS = [
     'store',
     'tags',
     'likes',
-    'store-custom'
+    'store_custom'
 ]
 
 MIDDLEWARE = [
