@@ -11,7 +11,7 @@ from store.serializers import ProductSerializer
 # Create your views here.
 @api_view()
 def product_list(request):
-   queryset = Product.objects.all()
+   queryset = Product.objects.select_related('collection').all()
    serializer = ProductSerializer(queryset, many=True)
    return Response(serializer.data)
 
@@ -21,7 +21,7 @@ def product_detail(request, id):
         product = Product.objects.get(pk=id)
         # ALTERNATIVE SAFE WAY
         product = get_object_or_404(Product, pk=id)
-        serializer = ProductSerializer(product)
-        return Response(serializer.data)
+        serializer = ProductSerializer(product) # returns a dict
+        return Response(serializer.data) # returns json data
     except Product.DoesNotExist:
         return Response(status=status.HTTP_404_NOT_FOUND)
