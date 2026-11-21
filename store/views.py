@@ -5,7 +5,7 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
 
 from store.models import Product
-from store.serializers import ProductSerializer
+from store.serializers import ProductSerializer, ProductModelSerializer
 
 
 # Create your views here.
@@ -21,7 +21,7 @@ def product_detail(request, id):
         product = Product.objects.get(pk=id)
         # ALTERNATIVE SAFE WAY
         product = get_object_or_404(Product, pk=id)
-        serializer = ProductSerializer(product) # returns a dict
+        serializer = ProductModelSerializer(product) # returns a dict
         return Response(serializer.data) # returns json data
     except Product.DoesNotExist:
         return Response(status=status.HTTP_404_NOT_FOUND)
