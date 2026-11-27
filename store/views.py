@@ -1,7 +1,7 @@
 from django.db.models import Count
 from rest_framework import status
 from rest_framework.decorators import api_view
-from rest_framework.generics import get_object_or_404, ListCreateAPIView, RetrieveAPIView
+from rest_framework.generics import get_object_or_404, ListCreateAPIView, RetrieveAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_405_METHOD_NOT_ALLOWED
 from rest_framework.views import APIView
@@ -27,24 +27,13 @@ class ProductListView(APIView):
         serializer.save()
         return Response(serializer.data, status=HTTP_201_CREATED)
 
-class ProductDetailView(APIView):
-    def get(self, request, id):
-        try:
-            product = get_object_or_404(Product, pk=id)
-            serializer = ProductModelSerializer(product)  # returns a dict
-            return Response(serializer.data)  # returns json data
-        except Product.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+class ProductDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductModelSerializer
 
-    def put(selfself, request, id):
-        product = get_object_or_404(Product, pk=id)
-        serializer = ProductModelSerializer(instance=product, data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data, status=HTTP_200_OK)
-
-    def delete(self, request, id):
-        product = get_object_or_404(Product, pk=id)
+    # leave delete function as customized
+    def delete(self, request, pk):
+        product = get_object_or_404(Product, pk=pk)
         if product.orderitem_set.count() > 0:
             return Response({'error': 'associated order items'}, status=HTTP_405_METHOD_NOT_ALLOWED)
         product.delete()
