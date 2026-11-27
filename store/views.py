@@ -1,24 +1,21 @@
-from http import HTTPStatus
-
-from django.core.serializers import serialize
-from django.http import Http404, HttpResponse
+from django.db.models import Count
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED
+from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_405_METHOD_NOT_ALLOWED
 
-from store.models import Product
-from store.serializers import ProductSerializer, ProductModelSerializer
+from store.models import Product, Collection
+from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, CollectionModelSerializer
 
 
 # Create your views here.
 @api_view(['GET', 'POST'])
 def product_list(request):
     if request.method == 'GET':
-       queryset = Product.objects.select_related('collection').all()
-       serializer = ProductSerializer(queryset, many=True)
-       return Response(serializer.data)
+        queryset = Product.objects.select_related('collection').all()
+        serializer = ProductSerializer(queryset, many=True)
+        return Response(serializer.data)
     elif request.method == 'POST':
         serializer = ProductModelSerializer(data=request.data)
         # if(serializer.is_valid()):
@@ -34,7 +31,7 @@ def product_list(request):
     else:
         return Response('invalid method')
 
-@api_view(['GET', 'PUT'])
+@api_view(['GET', 'PUT', 'DELETE'])
 def product_detail(request, id):
     product = Product.objects.get(pk=id)
     # ALTERNATIVE SAFE WAY
@@ -50,3 +47,8 @@ def product_detail(request, id):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status = HTTP_200_OK)
+    elif request.method == 'DELETE':
+        if product.orderitem_set.count() > 0:
+            return Response({'error': 'associated order items'}, status=HTTP_405_METHOD_NOT_ALLOWED)
+        product.delete()
+        return Response(status=HTTP_204_NO_CONTENT)
