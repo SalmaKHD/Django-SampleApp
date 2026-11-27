@@ -66,6 +66,11 @@ class CollectionDetailView(RetrieveAPIView):
     queryset = Collection.objects.annotate(products_count=Count('products'))
     serializer_class = CollectionSerializer
 
+    # alternative way of defining queryset where applying logic may be needed
+    def get_queryset(self):
+        print("Custom logic processing")
+        return Collection.objects.annotate(products_count=Count('products'))
+
 # Create your views here.
 @api_view(['GET', 'POST'])
 def product_list(request):
