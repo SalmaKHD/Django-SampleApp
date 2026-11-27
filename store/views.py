@@ -1,3 +1,6 @@
+from http import HTTPStatus
+
+from django.core.serializers import serialize
 from django.http import Http404, HttpResponse
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -16,8 +19,16 @@ def product_list(request):
        serializer = ProductSerializer(queryset, many=True)
        return Response(serializer.data)
     elif request.method == 'POST':
-        serializer = ProductSerializer(data=request.data)
-        return Response(serializer.validated_data)
+        serializer = ProductModelSerializer(data=request.data)
+        # if(serializer.is_valid()):
+        #     return Response(serializer.validated_data)
+        # else:
+        #     return Response(serializer.errors, status = HTTPStatus.BAD_REQUEST)
+        # or
+        serializer.is_valid(raise_exception=True)
+        print(serializer.validated_data)
+        return Response('ok')
+
     else:
         return Response('invalid method')
 
