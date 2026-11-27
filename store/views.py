@@ -4,9 +4,63 @@ from rest_framework.decorators import api_view
 from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_405_METHOD_NOT_ALLOWED
+from rest_framework.views import APIView
 
 from store.models import Product, Collection
 from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, CollectionModelSerializer
+
+class ProductListView(APIView):
+    def get(self, request):
+        queryset = Product.objects.select_related('collection').all()
+        serializer = ProductSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def post(selfself, request):
+        serializer = ProductModelSerializer(data=request.data)
+        # if(serializer.is_valid()):
+        #     return Response(serializer.validated_data)
+        # else:
+        #     return Response(serializer.errors, status = HTTPStatus.BAD_REQUEST)
+        # or
+        serializer.is_valid(raise_exception=True)
+        print(serializer.validated_data)
+        serializer.save()
+        return Response(serializer.data, status=HTTP_201_CREATED)
+
+class ProductDetailView(APIView):
+    def get(self, request, id):
+        try:
+            product = get_object_or_404(Product, pk=id)
+            serializer = ProductModelSerializer(product)  # returns a dict
+            return Response(serializer.data)  # returns json data
+        except Product.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+    def put(selfself, request, id):
+        product = get_object_or_404(Product, pk=id)
+        serializer = ProductModelSerializer(instance=product, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=HTTP_200_OK)
+
+    def delete(self, request, id):
+        product = get_object_or_404(Product, pk=id)
+        if product.orderitem_set.count() > 0:
+            return Response({'error': 'associated order items'}, status=HTTP_405_METHOD_NOT_ALLOWED)
+        product.delete()
+        return Response(status=HTTP_204_NO_CONTENT)
+
+class CollectionListView(APIView):
+    def get(self, request):
+        queryset = Collection.objects.annotate(products_count=Count('products')).all()
+        serializer = CollectionSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def post(self, request):
+        serializer = CollectionModelSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response('OK', status=HTTP_201_CREATED)
 
 
 # Create your views here.

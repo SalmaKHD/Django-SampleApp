@@ -2,13 +2,14 @@ from decimal import Decimal
 from itertools import product
 
 from rest_framework import serializers
+from rest_framework.generics import ListCreateAPIView
 
 from store.models import Product, Collection
 
 class CollectionSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     title = serializers.CharField(max_length=255)
-    products_count = serializers.IntegerField()
+    products_count = serializers.IntegerField(allow_null=True)
 
 class ProductSerializer(serializers.Serializer):
     id = serializers.IntegerField()
