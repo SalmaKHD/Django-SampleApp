@@ -1,7 +1,7 @@
 from django.db.models import Count
 from rest_framework import status
 from rest_framework.decorators import api_view
-from rest_framework.generics import get_object_or_404
+from rest_framework.generics import get_object_or_404, ListCreateAPIView, RetrieveAPIView
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_405_METHOD_NOT_ALLOWED
 from rest_framework.views import APIView
@@ -62,6 +62,9 @@ class CollectionListView(APIView):
         serializer.save()
         return Response('OK', status=HTTP_201_CREATED)
 
+class CollectionDetailView(RetrieveAPIView):
+    queryset = Collection.objects.annotate(products_count=Count('products'))
+    serializer_class = CollectionSerializer
 
 # Create your views here.
 @api_view(['GET', 'POST'])
