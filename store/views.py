@@ -1,13 +1,27 @@
 from django.db.models import Count
 from rest_framework import status
 from rest_framework.decorators import api_view
-from rest_framework.generics import get_object_or_404, ListCreateAPIView, RetrieveAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.generics import get_object_or_404, RetrieveAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_405_METHOD_NOT_ALLOWED
 from rest_framework.views import APIView
+from rest_framework.viewsets import ModelViewSet
 
-from store.models import Product, Collection
+from store.models import Product, Collection, OrderItem
 from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, CollectionModelSerializer
+
+
+class ProductViewSet(ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductModelSerializer
+
+    # leave delete function as customized
+    def destroy(self, request, *args, **kwargs):
+        # avoid retrieve object twice
+        if OrderItem.objects.filter(product_id = kwargs['pk']).count() > 0:
+            return Response({'error': 'associated order items'}, status=HTTP_405_METHOD_NOT_ALLOWED)
+
+        return super().destroy(request, *args, **kwargs)
 
 class ProductListView(APIView):
     def get(self, request):
