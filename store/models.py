@@ -1,5 +1,7 @@
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import TextField, DateTimeField
+
 
 # Create your models here.
 
@@ -87,3 +89,8 @@ class Address(models.Model):
     customer = models.OneToOneField(Customer,on_delete=models.CASCADE,primary_key=True) # setting primary-key will ensure each address belongs to one Customer only
 
 
+class Review(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reviews')
+    name = models.CharField(max_length=255)
+    description = TextField()
+    date = DateTimeField(auto_now_add=True)

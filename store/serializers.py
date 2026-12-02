@@ -4,7 +4,8 @@ from itertools import product
 from rest_framework import serializers
 from rest_framework.generics import ListCreateAPIView
 
-from store.models import Product, Collection
+from store.models import Product, Collection, Review
+
 
 class CollectionSerializer(serializers.Serializer):
     id = serializers.IntegerField()
@@ -55,3 +56,11 @@ class ProductModelSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         return super().update(instance, validated_data)
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = ['id', 'date', 'name', 'description', 'product']
+
+

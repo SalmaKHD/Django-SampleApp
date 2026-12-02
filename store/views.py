@@ -8,7 +8,8 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
 from store.models import Product, Collection, OrderItem
-from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, CollectionModelSerializer
+from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, \
+    CollectionModelSerializer, ReviewSerializer
 
 
 class ProductViewSet(ModelViewSet):
@@ -135,3 +136,8 @@ def collection_detail(request, id):
     collection = get_object_or_404(Collection.objects.annotate(products_count=Count('products')), pk=id)
     serializer = CollectionSerializer(collection)
     return Response(serializer.data)
+
+
+class ReviewViewSet(ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ReviewSerializer
