@@ -8,6 +8,7 @@ from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CON
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
+from store.filters import ProductFilter
 from store.models import Product, Collection, OrderItem
 from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, \
     CollectionModelSerializer, ReviewSerializer
@@ -17,7 +18,7 @@ class ProductViewSet(ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductModelSerializer
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['collection_id']
+    filterset_class = ProductFilter
 
     # leave delete function as customized
     def destroy(self, request, *args, **kwargs):
