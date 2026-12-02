@@ -43,7 +43,8 @@ INSTALLED_APPS = [
     'store',
     'tags',
     'likes',
-    'store_custom'
+    'store_custom',
+    'django_filters'
 ]
 
 MIDDLEWARE = [
