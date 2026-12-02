@@ -10,13 +10,13 @@ router = DefaultRouter()
 router.register('products-view', ProductViewSet)
 
 router2 = routers.DefaultRouter()
-products_router = routers.NestedDefaultRouter(router2, 'products', lookup='product_pk')
-products_router.register('reviews', ReviewViewSet, 'product-reviews')
+# products_router = routers.NestedDefaultRouter(router2, 'products', lookup='product_pk')
+# products_router.register('reviews', ReviewViewSet, 'product-reviews')
 
 urlpatterns = [
     # views.hello is a reference here
     path('', include(router.urls)),
-    path(r'', include(products_router.urls)),
+    # path(r'', include(products_router.urls)),
     path("products/", ProductListView.as_view()),
     path('products/<int:pk>', ProductDetailView.as_view()),
     path('collections/', CollectionListView.as_view()),
