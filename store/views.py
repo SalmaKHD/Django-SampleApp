@@ -11,6 +11,7 @@ from rest_framework.viewsets import ModelViewSet
 
 from store.filters import ProductFilter
 from store.models import Product, Collection, OrderItem
+from store.pagination import DefaultPagination
 from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, \
     CollectionModelSerializer, ReviewSerializer
 
@@ -20,6 +21,7 @@ class ProductViewSet(ModelViewSet):
     serializer_class = ProductModelSerializer
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_class = ProductFilter
+    pagination_class = DefaultPagination
     search_fields = ['title', 'description']
     ordering_fields = ['price', 'last_update']
 
