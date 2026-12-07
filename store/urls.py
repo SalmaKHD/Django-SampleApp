@@ -4,10 +4,11 @@ from rest_framework_nested import routers
 from rest_framework_nested.routers import NestedSimpleRouter
 
 from store.views import product_list, product_detail, collection_list, collection_detail, ProductListView, \
-    ProductDetailView, CollectionListView, CollectionDetailView, ProductViewSet, ReviewViewSet
+    ProductDetailView, CollectionListView, CollectionDetailView, ProductViewSet, ReviewViewSet, CartViewSet
 
 router = DefaultRouter()
 router.register('products-view', ProductViewSet)
+router.register('carts', CartViewSet)
 
 router2 = routers.DefaultRouter()
 # products_router = routers.NestedDefaultRouter(router2, 'products', lookup='product_pk')

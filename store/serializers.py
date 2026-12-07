@@ -4,7 +4,7 @@ from itertools import product
 from rest_framework import serializers
 from rest_framework.generics import ListCreateAPIView
 
-from store.models import Product, Collection, Review
+from store.models import Product, Collection, Review, Cart
 
 
 class CollectionSerializer(serializers.Serializer):
@@ -62,5 +62,13 @@ class ReviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
         fields = ['id', 'date', 'name', 'description', 'product']
+
+class CartSerializer(serializers.ModelSerializer):
+    id = serializers.UUIDField(read_only=True)
+
+    class Meta:
+        model = Cart
+        fields = ['id']
+
 
 
