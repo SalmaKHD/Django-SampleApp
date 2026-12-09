@@ -176,6 +176,8 @@ class CartItemsViewSet(ModelViewSet):
     def get_queryset(self):
         queryset = (CartItem.objects.filter(cart_id=self.kwargs['cart_pk'])
                     .select_related('product').all())
+    def get_serializer_context(self):
+        return {'cart_id': self.kwargs['cart_pk']}
 
     def get_serializer_class(self):
         if self.request.method == 'GET':
