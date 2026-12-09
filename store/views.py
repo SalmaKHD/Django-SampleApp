@@ -1,11 +1,11 @@
-from django.db.models import Count
+from django.db.models import Count, Sum, ExpressionWrapper, F, DecimalField
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.generics import get_object_or_404, RetrieveAPIView, RetrieveUpdateDestroyAPIView, CreateAPIView, \
     GenericAPIView
-from rest_framework.mixins import CreateModelMixin
+from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_405_METHOD_NOT_ALLOWED
 from rest_framework.views import APIView
@@ -154,6 +154,17 @@ class ReviewViewSet(ModelViewSet):
     serializer_class = ReviewSerializer
 
 
-class CartViewSet(CreateModelMixin, GenericViewSet):
-    queryset = Cart.objects.all()
+class CartViewSet(CreateModelMixin, RetrieveModelMixin, GenericViewSet):
+    queryset = Cart.objects.prefetch_related('items__product').annotate(
+        total_price=Sum(
+            ExpressionWrapper(
+                F('items__quantity') * F('items__product__price'),
+                output_field=DecimalField(
+                    max_digits=12,
+                    decimal_places=2
+                )
+            )
+        )
+    )
+
     serializer_class = CartSerializer

@@ -4,7 +4,7 @@ from itertools import product
 from rest_framework import serializers
 from rest_framework.generics import ListCreateAPIView
 
-from store.models import Product, Collection, Review, Cart
+from store.models import Product, Collection, Review, Cart, CartItem
 
 
 class CollectionSerializer(serializers.Serializer):
@@ -63,12 +63,29 @@ class ReviewSerializer(serializers.ModelSerializer):
         model = Review
         fields = ['id', 'date', 'name', 'description', 'product']
 
+class CartItemSerializer(serializers.ModelSerializer):
+    product = ProductSerializer()
+    total_price = serializers.SerializerMethodField(method_name='calculate_total_price')
+    def calculate_total_price(self, cart_item: CartItem):
+        return cart_item.quantity * cart_item.product.price
+
+    class Meta:
+        model = CartItem
+        fields = ['id', 'product', 'quantity', 'total_price']
+
 class CartSerializer(serializers.ModelSerializer):
     id = serializers.UUIDField(read_only=True)
+    items = CartItemSerializer(many=True, read_only=True)
+    total_price = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        read_only=True
+    )
+
+    # total_price = serializers.DecimalField(read_only=True)
 
     class Meta:
         model = Cart
-        fields = ['id']
-
+        fields = ['id', 'items', 'total_price']
 
 
