@@ -12,10 +12,10 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet, GenericViewSet
 
 from store.filters import ProductFilter
-from store.models import Product, Collection, OrderItem, Cart
+from store.models import Product, Collection, OrderItem, Cart, CartItem
 from store.pagination import DefaultPagination
 from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, \
-    CollectionModelSerializer, ReviewSerializer, CartSerializer
+    CollectionModelSerializer, ReviewSerializer, CartSerializer, CartItemSerializer, AddCardItemSerializer
 
 
 class ProductViewSet(ModelViewSet):
@@ -171,3 +171,15 @@ class CartViewSet(CreateModelMixin,
     )
 
     serializer_class = CartSerializer
+
+class CartItemsViewSet(ModelViewSet):
+    def get_queryset(self):
+        queryset = (CartItem.objects.filter(cart_id=self.kwargs['cart_pk'])
+                    .select_related('product').all())
+
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return CartItemSerializer
+        elif self.request.method == 'POST':
+            return AddCardItemSerializer
+        return None
