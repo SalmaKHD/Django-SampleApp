@@ -6,7 +6,7 @@ from django.db.models.fields import IntegerField
 from rest_framework import serializers
 from rest_framework.generics import ListCreateAPIView
 
-from store.models import Product, Collection, Review, Cart, CartItem
+from store.models import Product, Collection, Review, Cart, CartItem, Customer
 
 
 class CollectionSerializer(serializers.Serializer):
@@ -112,3 +112,10 @@ class CartSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cart
         fields = ['id', 'items', 'total_price']
+
+class CustomerSerializer(serializers.ModelSerializer):
+    user_id = serializers.IntegerField()
+
+    class Meta:
+        model = Customer
+        fields = ['id', 'user_id', 'birth_date', 'phone', 'membership']

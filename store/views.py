@@ -5,17 +5,18 @@ from rest_framework.decorators import api_view
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.generics import get_object_or_404, RetrieveAPIView, RetrieveUpdateDestroyAPIView, CreateAPIView, \
     GenericAPIView
-from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, DestroyModelMixin
+from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, DestroyModelMixin, UpdateModelMixin
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_405_METHOD_NOT_ALLOWED
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet, GenericViewSet
 
 from store.filters import ProductFilter
-from store.models import Product, Collection, OrderItem, Cart, CartItem
+from store.models import Product, Collection, OrderItem, Cart, CartItem, Customer
 from store.pagination import DefaultPagination
 from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, \
-    CollectionModelSerializer, ReviewSerializer, CartSerializer, CartItemSerializer, AddCardItemSerializer
+    CollectionModelSerializer, ReviewSerializer, CartSerializer, CartItemSerializer, AddCardItemSerializer, \
+    CustomerSerializer
 
 
 class ProductViewSet(ModelViewSet):
@@ -185,3 +186,8 @@ class CartItemsViewSet(ModelViewSet):
         elif self.request.method == 'POST':
             return AddCardItemSerializer
         return None
+
+class CustomerViewSet(CreateModelMixin, RetrieveModelMixin, UpdateModelMixin, GenericViewSet):
+    queryset = Customer.objects.all()
+    serializer_class = CustomerSerializer
+
