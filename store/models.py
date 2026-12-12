@@ -1,5 +1,7 @@
+from tkinter.constants import CASCADE
 from uuid import uuid4
 
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import TextField, DateTimeField
@@ -44,16 +46,15 @@ class Customer(models.Model):
         (MEMBERSHIP_SILVER, 'Silver'),
         (MEMBERSHIP_GOLD, 'Gold'),
     ]
-    first_name = models.CharField(max_length=255)
-    last_name = models.CharField(max_length=255)
-    email = models.EmailField(unique=True)
     phone = models.CharField(max_length=255)
     birth_date = models.DateField(null=True)
     membership = models.CharField(max_length=1, choices=MEMBERSHIP_CHOICES, default=MEMBERSHIP_BRONZE)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+
     class Meta:
         db_table = 'store_customers'
         indexes = [
-            models.Index(fields=['last_name', 'first_name'])
+            models.Index(fields=['phone'])
         ]
 
 class Order(models.Model):
