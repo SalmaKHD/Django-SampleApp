@@ -13,12 +13,12 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet, GenericViewSet
 
 from store.filters import ProductFilter
-from store.models import Product, Collection, OrderItem, Cart, CartItem, Customer
+from store.models import Product, Collection, OrderItem, Cart, CartItem, Customer, Order
 from store.pagination import DefaultPagination
 from store.permissions import IsAdminOrReadOnly, FullDjangoModelPermissions, ViewOrderHistoryPermission
 from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, \
     CollectionModelSerializer, ReviewSerializer, CartSerializer, CartItemSerializer, AddCardItemSerializer, \
-    CustomerSerializer
+    CustomerSerializer, OrderSerializer
 
 
 class ProductViewSet(ModelViewSet):
@@ -219,3 +219,7 @@ class CustomerViewSet(ModelViewSet):
             serializer.save()
             return Response(serializer.data)
         return None
+
+class OrderViewSet(ModelViewSet):
+    queryset = Order.objects.prefetch_related('order_items__product')
+    serializer_class = OrderSerializer
