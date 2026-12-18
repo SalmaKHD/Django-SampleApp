@@ -228,7 +228,7 @@ class OrderViewSet(ModelViewSet):
             return IsAdminUser()
         return IsAuthenticated()
 
-# override built-in create method
+# override built-in create method (for get request)
     def create(self, request, *args, **kwargs):
         serializer = CreateOrderSerializer(data=request.data, context={'user_id': self.request.user.id})
         serializer.is_valid(raise_exception=True)
