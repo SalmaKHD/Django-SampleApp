@@ -224,15 +224,20 @@ class OrderViewSet(ModelViewSet):
     serializer_class = OrderSerializer
     permission_classes = [IsAuthenticated]
 
+# override built-in create method
+    def create(self, request, *args, **kwargs):
+        serializer = CreateOrderSerializer(data=request.data, context={'user_id': self.request.user.id})
+        serializer.is_valid(raise_exception=True)
+        order = serializer.save()
+        response_serializer = OrderSerializer(order)
+        return Response(response_serializer.data)
+
     def get_serializer_class(self):
         if self.request.method == 'GET':
             return OrderSerializer
         elif self.request.method == 'POST':
             return CreateOrderSerializer
         return None
-
-    def get_serializer_context(self):
-        return {'user_id': self.request.user.id}
 
     def get_queryset(self):
         if self.request.user.is_staff:
