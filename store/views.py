@@ -15,7 +15,7 @@ from rest_framework.viewsets import ModelViewSet, GenericViewSet
 from store.filters import ProductFilter
 from store.models import Product, Collection, OrderItem, Cart, CartItem, Customer
 from store.pagination import DefaultPagination
-from store.permissions import IsAdminOrReadOnly, FullDjangoModelPermissions
+from store.permissions import IsAdminOrReadOnly, FullDjangoModelPermissions, ViewOrderHistoryPermission
 from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, \
     CollectionModelSerializer, ReviewSerializer, CartSerializer, CartItemSerializer, AddCardItemSerializer, \
     CustomerSerializer
@@ -200,6 +200,10 @@ class CustomerViewSet(ModelViewSet):
             return [AllowAny()]
         else:
             return [IsAuthenticated()]
+
+    @action(detail=True, permission_classes=[ViewOrderHistoryPermission])
+    def history(self, request, pk):
+        return Response('ok')
 
 # define an action
 #     @action(detail=False, methods=['GET', 'PUT'], permission_classes = [IsAuthenticated])

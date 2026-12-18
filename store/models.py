@@ -72,7 +72,8 @@ class Order(models.Model):
 
     class Meta:
         permissions = [
-            ('cancel_order', 'Can Cancel Order')
+            ('cancel_order', 'Can Cancel Order'),
+            ('view_history', 'Can View History')
         ]
 
 class OrderItem(models.Model):
