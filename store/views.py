@@ -18,7 +18,7 @@ from store.pagination import DefaultPagination
 from store.permissions import IsAdminOrReadOnly, FullDjangoModelPermissions, ViewOrderHistoryPermission
 from store.serializers import ProductSerializer, ProductModelSerializer, CollectionSerializer, \
     CollectionModelSerializer, ReviewSerializer, CartSerializer, CartItemSerializer, AddCardItemSerializer, \
-    CustomerSerializer, OrderSerializer
+    CustomerSerializer, OrderSerializer, CreateOrderSerializer
 
 
 class ProductViewSet(ModelViewSet):
@@ -223,6 +223,16 @@ class CustomerViewSet(ModelViewSet):
 class OrderViewSet(ModelViewSet):
     serializer_class = OrderSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return OrderSerializer
+        elif self.request.method == 'POST':
+            return CreateOrderSerializer
+        return None
+
+    def get_serializer_context(self):
+        return {'user_id': self.request.user.id}
 
     def get_queryset(self):
         if self.request.user.is_staff:
