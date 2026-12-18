@@ -13,7 +13,7 @@ router.register('carts', CartViewSet)
 router.register('customers', CustomerViewSet)
 carts_router = routers.NestedDefaultRouter(router, 'carts', lookup='cart')
 carts_router.register('items', CartItemsViewSet, basename='cart-items')
-router.register('orders', OrderViewSet)
+router.register('orders', OrderViewSet, basename='orders')
 
 router2 = routers.DefaultRouter()
 # products_router = routers.NestedDefaultRouter(router2, 'products', lookup='product_pk')

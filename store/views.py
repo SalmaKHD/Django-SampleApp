@@ -221,5 +221,12 @@ class CustomerViewSet(ModelViewSet):
         return None
 
 class OrderViewSet(ModelViewSet):
-    queryset = Order.objects.prefetch_related('order_items__product')
     serializer_class = OrderSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if self.request.user.is_staff:
+            return Order.objects.prefetch_related('order_items__product')
+        else:
+            (customer_id, created) = Customer.objects.only('id').get_or_create(user_id=self.request.user.id)
+            return Order.objects.filter(customer_id=customer_id).prefetch_related('order_items__product')
