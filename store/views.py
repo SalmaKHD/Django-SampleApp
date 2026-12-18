@@ -221,8 +221,12 @@ class CustomerViewSet(ModelViewSet):
         return None
 
 class OrderViewSet(ModelViewSet):
-    serializer_class = OrderSerializer
-    permission_classes = [IsAuthenticated]
+    http_method_names = ['get', 'patch', 'delete']
+
+    def get_permissions(self):
+        if self.request.method in ['PATCH', 'DELETE']:
+            return IsAdminUser()
+        return IsAuthenticated()
 
 # override built-in create method
     def create(self, request, *args, **kwargs):
