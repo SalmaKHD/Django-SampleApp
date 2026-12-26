@@ -1,6 +1,6 @@
 from django.db.models import Count, Sum, ExpressionWrapper, F, DecimalField
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import status
+from rest_framework import status, permissions
 from rest_framework.decorators import api_view, action
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.generics import get_object_or_404, RetrieveAPIView, RetrieveUpdateDestroyAPIView, CreateAPIView, \
@@ -209,7 +209,7 @@ class CustomerViewSet(ModelViewSet):
 #     @action(detail=False, methods=['GET', 'PUT'], permission_classes = [IsAuthenticated])
     @action(detail=False, methods=['GET', 'PUT'], permission_classes = [IsAuthenticated])
     def me(self, request):
-        (customer, created) = Customer.objects.get_or_create(user_id = request.user.id)
+        customer = Customer.objects.get(user_id = request.user.id)
         if request.method == 'GET':
             serializer = CustomerSerializer(customer)
             return Response(serializer.data)
@@ -225,8 +225,8 @@ class OrderViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.request.method in ['PATCH', 'DELETE']:
-            return IsAdminUser()
-        return IsAuthenticated()
+            return [IsAdminUser()]
+        return [permissions.IsAuthenticated()]
 
 # override built-in create method (for get request)
     def create(self, request, *args, **kwargs):
@@ -247,5 +247,5 @@ class OrderViewSet(ModelViewSet):
         if self.request.user.is_staff:
             return Order.objects.prefetch_related('order_items__product')
         else:
-            (customer_id, created) = Customer.objects.only('id').get_or_create(user_id=self.request.user.id)
+            customer_id = Customer.objects.only('id').get(user_id=self.request.user.id)
             return Order.objects.filter(customer_id=customer_id).prefetch_related('order_items__product')
