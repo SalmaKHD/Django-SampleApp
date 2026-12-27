@@ -9,6 +9,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListCreateAPIView
 
 from store.models import Product, Collection, Review, Cart, CartItem, Customer, Order, OrderItem
+from store.signals import order_created
 
 
 class CollectionSerializer(serializers.Serializer):
@@ -156,6 +157,8 @@ class CreateOrderSerializer(serializers.Serializer):
              ) for item in cart_items
             ]
             OrderItem.objects.bulk_create(order_items)
+            order_created.send_robust(self.__class__, order=order)
+
             Cart.objects.get(pk=cart_id).delete()
 
 
